@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -e
+
+if [ -d "/c/xampp/php" ]; then
+  export PATH="/c/xampp/php:$PATH"
+fi
+
+echo "[pre-commit] Running PHP syntax lint..."
+find includes pixalchemy.php uninstall.php -name "*.php" -print0 | xargs -0 -n1 php -l >/dev/null
+
+if [ -f "vendor/bin/phpmd" ]; then
+  echo "[pre-commit] Running local PHPMD..."
+  PHPMD_VER=$(php vendor/bin/phpmd --version 2>/dev/null || true)
+  if echo "$PHPMD_VER" | grep -q "3\."; then
+    php vendor/bin/phpmd analyze includes pixalchemy.php uninstall.php
+  else
+    php vendor/bin/phpmd includes,pixalchemy.php,uninstall.php text phpmd.xml.dist
+  fi
+elif command -v phpmd >/dev/null 2>&1; then
+  echo "[pre-commit] Running global PHPMD..."
+  PHPMD_VER=$(phpmd --version 2>/dev/null || true)
+  if echo "$PHPMD_VER" | grep -q "3\."; then
+    phpmd analyze includes pixalchemy.php uninstall.php
+  else
+    phpmd includes,pixalchemy.php,uninstall.php text phpmd.xml.dist
+  fi
+else
+  echo "[pre-commit] PHPMD not installed locally (run 'composer install' to enable)."
+fi
+
+echo "[pre-commit] All checks passed."

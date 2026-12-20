@@ -1,0 +1,17 @@
+# Composer & Node dependencies
+/vendor/
+/node_modules/
+composer.lock
+phpmd.phar
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Local environment & logs
+.env
+*.log
+*.zip

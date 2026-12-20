@@ -1,0 +1,20 @@
+{
+  "name": "sumitsariket/pixalchemy",
+  "description": "PixAlchemy - Image resize and optimisation WordPress plugin.",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "require": {
+    "php": ">=7.4"
+  },
+  "require-dev": {
+    "phpmd/phpmd": "^2.15"
+  },
+  "scripts": {
+    "lint": "find includes pixalchemy.php uninstall.php -name '*.php' -print0 | xargs -0 -n1 php -l",
+    "phpmd": "php vendor/bin/phpmd includes,pixalchemy.php,uninstall.php text phpmd.xml.dist",
+    "check": [
+      "@lint",
+      "@phpmd"
+    ]
+  }
+}
