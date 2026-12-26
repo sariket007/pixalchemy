@@ -66,8 +66,11 @@ class Compatibility {
 	 * @return array<string, mixed>
 	 */
 	private function check_uploads_writable(): array {
-		$upload_dir = wp_upload_dir();
-		$writable   = empty( $upload_dir['error'] ) && ! empty( $upload_dir['basedir'] ) && wp_is_writable( (string) $upload_dir['basedir'] );
+		$upload_dir = wp_upload_dir( null, false );
+		$writable   = empty( $upload_dir['error'] )
+			&& ! empty( $upload_dir['basedir'] )
+			&& is_dir( (string) $upload_dir['basedir'] )
+			&& wp_is_writable( (string) $upload_dir['basedir'] );
 
 		return $this->build_check(
 			__( 'Uploads Directory', 'pixalchemy' ),
@@ -84,7 +87,7 @@ class Compatibility {
 	 */
 	private function check_temp_writable(): array {
 		$temp_dir = get_temp_dir();
-		$writable = '' !== $temp_dir && wp_is_writable( $temp_dir );
+		$writable = '' !== $temp_dir && is_dir( $temp_dir ) && wp_is_writable( $temp_dir );
 
 		return $this->build_check(
 			__( 'System Temp Directory', 'pixalchemy' ),

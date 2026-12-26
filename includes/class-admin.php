@@ -51,6 +51,7 @@ class Admin {
 	public function register_hooks(): void {
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
+		add_action( 'admin_notices', array( $this, 'render_compatibility_notice' ) );
 	}
 
 	/**
@@ -541,5 +542,67 @@ class Admin {
 			</div>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Display a non-blocking admin notice when runtime requirements are missing.
+	 *
+	 * @return void
+	 */
+	public function render_compatibility_notice(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || ! in_array( $screen->id, array( 'plugins', 'media_page_pixalchemy' ), true ) ) {
+			return;
+		}
+
+		$report = $this->compatibility->evaluate();
+		if ( ! empty( $report['compatible'] ) ) {
+			return;
+		}
+
+		$missing = $this->format_missing_checks( $report['checks'] );
+		if ( empty( $missing ) ) {
+			return;
+		}
+		?>
+		<div class="notice notice-warning is-dismissible">
+			<p>
+				<strong><?php esc_html_e( 'PixAlchemy:', 'pixalchemy' ); ?></strong>
+				<?php
+				echo esc_html(
+					__( 'Image optimization is currently unavailable because the following requirements were not met: ', 'pixalchemy' )
+					. implode( '; ', $missing )
+				);
+				?>
+			</p>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Format failed compatibility checks into readable messages.
+	 *
+	 * @param array<int, array<string, mixed>> $checks Evaluated check rows.
+	 * @return array<int, string>
+	 */
+	private function format_missing_checks( array $checks ): array {
+		$missing = array();
+		foreach ( $checks as $check ) {
+			if ( empty( $check['ok'] ) ) {
+				$missing[] = sprintf(
+					/* translators: 1: requirement label, 2: detected value, 3: minimum requirement */
+					__( '%1$s: %2$s (requires %3$s)', 'pixalchemy' ),
+					(string) $check['label'],
+					(string) $check['current'],
+					(string) $check['req']
+				);
+			}
+		}
+
+		return $missing;
 	}
 }

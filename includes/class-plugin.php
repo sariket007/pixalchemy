@@ -103,23 +103,15 @@ final class Plugin {
 	}
 
 	/**
-	 * Activation handler with strict environment compatibility gate.
+	 * Activation handler — never blocks activation or emits output.
 	 *
 	 * @return void
 	 */
 	public static function activate(): void {
-		$compatibility = new Compatibility();
-		$report        = $compatibility->evaluate();
-
-		if ( empty( $report['compatible'] ) ) {
-			self::abort_activation( $report );
-		}
-
 		if ( ! wp_next_scheduled( 'pixalchemy_cleanup_staging' ) ) {
 			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'pixalchemy_cleanup_staging' );
 		}
 	}
-
 	/**
 	 * Deactivation cleanup handler.
 	 *
